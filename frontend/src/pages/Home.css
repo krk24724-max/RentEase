@@ -1,0 +1,300 @@
+/* Home Page Main Container */
+.home {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 520px;
+  padding: 80px 24px;
+  background: linear-gradient(
+    135deg,
+    #f0fdf4,
+    #dcfce7,
+    #f0fdf4
+  );
+  box-sizing: border-box;
+}
+
+/* Decorative Circle - Top Right */
+.home::before {
+  content: "";
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  background-color: rgba(22, 163, 74, 0.08);
+  border-radius: 50%;
+  top: -90px;
+  right: -70px;
+  z-index: -1;
+}
+
+/* Decorative Circle - Bottom Left */
+.home::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  background-color: rgba(22, 163, 74, 0.08);
+  border-radius: 50%;
+  bottom: -80px;
+  left: -50px;
+  z-index: -1;
+}
+
+/* Home Page Heading */
+.home h1 {
+  max-width: 850px;
+  font-size: clamp(36px, 5vw, 60px);
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+  color: #166534;
+  margin-bottom: 20px;
+}
+
+/* Home Page Description */
+.home p {
+  max-width: 600px;
+  font-size: 18px;
+  line-height: 1.7;
+  color: #555;
+  margin-bottom: 25px;
+}
+
+/* Explore Products Button */
+.explore-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #16a34a;
+  color: white;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+  transition: all 0.3s ease;
+}
+
+/* Explore Button Hover */
+.explore-btn:hover {
+  background-color: #15803d;
+  transform: translateY(-3px);
+  box-shadow: 0 7px 15px rgba(22, 163, 74, 0.25);
+}
+
+/* Keyboard Focus */
+.explore-btn:focus-visible {
+  outline: 3px solid #166534;
+  outline-offset: 4px;
+}
+
+/* Mobile Responsive Design */
+@media (max-width: 600px) {
+  .home {
+    min-height: 430px;
+    padding: 60px 18px;
+  }
+
+  .home h1 {
+    font-size: 36px;
+  }
+
+  .home p {
+    font-size: 16px;
+  }
+
+  .explore-btn {
+    padding: 12px 22px;
+    font-size: 15px;
+  }
+}
+
+/* Product Categories Section */
+.categories-section {
+  text-align: center;
+  padding: 60px 24px;
+  background-color: white;
+}
+
+/* Categories Heading */
+.categories-section h2 {
+  font-size: 32px;
+  color: #166534;
+  margin-bottom: 12px;
+}
+
+/* Categories Description */
+.categories-section > p {
+  font-size: 16px;
+  color: #555;
+  margin-bottom: 35px;
+}
+
+/* Categories Container */
+.categories-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Individual Category Card */
+.category-card {
+  background-color: #f0fdf4;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid #dcfce7;
+  border-radius: 12px;
+  padding: 30px 15px;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+/* Category Card Hover */
+.category-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 15px rgba(22, 163, 74, 0.12);
+  border-color: #16a34a;
+}
+
+/* Category Name */
+.category-card h3 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  color: #166534;
+  margin: 0;
+}
+
+/* Category Icon */
+.category-icon {
+  font-size: 38px;
+}
+
+/* Categories Mobile Responsive */
+@media (max-width: 600px) {
+  .categories-section {
+    padding: 45px 18px;
+  }
+
+  .categories-section h2 {
+    font-size: 26px;
+  }
+
+  .categories-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .category-card {
+    padding: 22px 10px;
+    min-height: 120px;
+  }
+
+  .category-card h3 {
+    font-size: 16px;
+  }
+
+  .category-icon {
+    font-size: 32px;
+  }
+}
+
+/* Why Choose RentEase Section */
+.why-choose-section {
+  padding: 60px 24px;
+  background-color: #f0fdf4;
+  text-align: center;
+}
+
+/* Why Choose Heading */
+.why-choose-section h2 {
+  font-size: 32px;
+  color: #166534;
+  margin-bottom: 35px;
+}
+
+/* Benefits Container */
+.benefits-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+/* Individual Benefit Card */
+.benefit-card {
+  background-color: white;
+  padding: 30px 20px;
+  border: 1px solid #dcfce7;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+}
+
+/* Benefit Card Hover */
+.benefit-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 15px rgba(22, 163, 74, 0.12);
+}
+
+/* Benefit Icon */
+.benefit-card span {
+  display: inline-block;
+  font-size: 38px;
+  margin-bottom: 15px;
+}
+
+/* Benefit Heading */
+.benefit-card h3 {
+  color: #166534;
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+/* Benefit Description */
+.benefit-card p {
+  color: #555;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Tablet Responsive Design */
+@media (max-width: 768px) {
+  .benefits-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile Responsive Design */
+@media (max-width: 600px) {
+  .why-choose-section {
+    padding: 45px 18px;
+  }
+
+  .why-choose-section h2 {
+    font-size: 26px;
+  }
+
+  .benefits-container {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .benefit-card {
+    padding: 25px 18px;
+  }
+}

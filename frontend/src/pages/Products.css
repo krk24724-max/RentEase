@@ -1,0 +1,368 @@
+
+/* Products Main Container */
+.products {
+  padding: 40px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Products Heading */
+.products h1 {
+  color: #16a34a;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+/* Products Description */
+.products > p {
+  color: #555;
+  margin-bottom: 30px;
+}
+
+/* Products List Container */
+.product-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 25px;
+  margin-top: 30px;
+}
+
+/* Individual Product Card */
+.product-card {
+  flex: 0 1 300px;
+  min-width: 250px;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background-color: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-align: left;
+  transition: 0.3s;
+}
+
+/* Product Card Hover Effect */
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Product Name */
+.product-card h2 {
+  color: #16a34a;
+  margin-bottom: 10px;
+}
+
+/* Product Details */
+.product-card p {
+  color: #555;
+  margin-bottom: 10px;
+}
+
+/* Product Card Button */
+.product-card button {
+  width: 100%;
+  margin-top: auto;
+  padding: 12px;
+  background-color: #16a34a;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+/* Product Button Hover Effect */
+.product-card button:hover {
+  background-color: #15803d;
+  transform: translateY(-2px);
+}
+
+/* Product Image */
+.product-image {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+/* Loading Message */
+.products > .loading-message {
+  color: #16a34a;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 30px 0;
+}
+
+/* Error Message */
+.products > .error-message {
+  color: #dc2626;
+  font-size: 16px;
+  margin: 30px 0;
+}
+
+/* Empty Products Message */
+.products > .empty-message {
+  color: #666;
+  font-size: 16px;
+  margin: 30px 0;
+}
+
+/* Booking Form Container */
+.booking-form {
+  max-width: 450px;
+  margin: 40px auto;
+  padding: 25px;
+  background-color: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-align: left;
+  box-sizing: border-box;
+}
+
+/* Booking Form Heading */
+.booking-form h2 {
+  color: #16a34a;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Booking Form Labels */
+.booking-form label {
+  display: block;
+  margin-bottom: 8px;
+  color: #333;
+  font-weight: 600;
+}
+
+/* Booking Form Inputs */
+.booking-form input {
+  width: 100%;
+  padding: 11px;
+  margin-bottom: 18px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  box-sizing: border-box;
+  font-size: 15px;
+}
+
+/* Booking Form Button */
+.booking-form button[type="submit"] {
+  width: 100%;
+  padding: 12px;
+  background-color: #16a34a;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+/* Booking Form Button Hover */
+.booking-form button[type="submit"]:hover {
+  background-color: #15803d;
+}
+
+/* Booking Modal Background Overlay */
+.booking-modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 1000;
+  overflow-y: auto;
+}
+
+/* Booking Modal Form */
+.booking-modal-overlay .booking-form {
+  position: relative;
+  width: 100%;
+  max-width: 450px;
+  max-height: calc(100vh - 40px);
+  margin: 0 auto;
+  overflow-y: auto;
+}
+
+/* Booking Modal Close Button */
+.booking-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: auto;
+  padding: 4px 10px;
+  background-color: transparent;
+  color: #555;
+  border: none;
+  border-radius: 6px;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.booking-modal-close:hover {
+  background-color: #f3f4f6;
+  color: #111;
+}
+
+/* Product Search and Sorting Container */
+.product-filters {
+  max-width: 750px;
+  margin: 25px auto 35px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+/* Search Input */
+.product-filters input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+  outline: none;
+}
+
+/* Search Input Focus */
+.product-filters input:focus {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+/* Sorting Dropdown */
+.product-filters select {
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: white;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Sorting Dropdown Focus */
+.product-filters select:focus {
+  border-color: #16a34a;
+}
+
+/* Pagination Container */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 35px 0;
+}
+
+/* Pagination Buttons */
+.pagination button {
+  min-width: 42px;
+  padding: 10px 14px;
+  background-color: white;
+  color: #166534;
+  border: 1px solid #16a34a;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* Pagination Button Hover */
+.pagination button:hover:not(:disabled):not(.active) {
+  background-color: #f0fdf4;
+}
+
+/* Active Page Button */
+.pagination button.active {
+  background-color: #16a34a;
+  color: white;
+  border-color: #16a34a;
+}
+
+/* Disabled Pagination Button */
+.pagination button:disabled {
+  background-color: #f3f4f6;
+  color: #9ca3af;
+  border-color: #d1d5db;
+  cursor: not-allowed;
+}
+
+/* Tablet Responsive Design */
+@media (max-width: 900px) {
+  .product-card {
+    flex-basis: 280px;
+  }
+}
+
+/* Mobile Responsive Design */
+@media (max-width: 600px) {
+  .products {
+    padding: 20px 15px;
+  }
+
+  .products h1 {
+    font-size: 26px;
+  }
+
+  /* Product Cards in Single Column */
+  .product-list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .product-card {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  /* Booking Form Mobile Design */
+  .booking-form {
+    width: 100%;
+    padding: 20px;
+    margin: 25px auto;
+  }
+
+  /* Search and Sorting Mobile Design */
+  .product-filters {
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px auto 25px;
+  }
+
+  .product-filters input,
+  .product-filters select {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Mobile Pagination */
+  .pagination {
+    gap: 6px;
+  }
+
+  .pagination button {
+    padding: 8px 10px;
+    min-width: 36px;
+    font-size: 13px;
+  }
+}

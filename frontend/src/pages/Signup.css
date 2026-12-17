@@ -1,0 +1,102 @@
+/* Signup Main Container */
+.signup {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+/* Signup Heading */
+.signup h1 {
+  color: #16a34a;
+  margin-bottom: 10px;
+}
+
+/* Signup Description */
+.signup > p {
+  color: #555;
+  margin-bottom: 25px;
+}
+
+/* Signup Form */
+.signup form {
+  max-width: 400px;
+  margin: auto;
+}
+
+/* Form Input Fields */
+.signup input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0 20px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+/* Signup Button */
+.signup button {
+  width: 100%;
+  padding: 12px;
+  background-color: #16a34a;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Signup Button Hover */
+.signup button:hover {
+  background-color: #15803d;
+}
+
+/* Success Popup Background */
+.auth-success-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Success Popup Box */
+.auth-success-popup {
+  background: white;
+  padding: 30px;
+  width: 90%;
+  max-width: 350px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Success Check Icon */
+.auth-success-icon {
+  width: 55px;
+  height: 55px;
+  background: #dcfce7;
+  color: #16a34a;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 15px;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+/* Popup Heading */
+.auth-success-popup h2 {
+  color: #166534;
+  margin-bottom: 10px;
+}
+
+/* Popup Message */
+.auth-success-popup p {
+  color: #555;
+  margin: 0;
+}

@@ -1,0 +1,95 @@
+/* Footer Main Container */
+.footer {
+  background-color: #14532d;
+  color: white;
+  padding: 50px 24px 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Footer Main Content */
+.footer-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+}
+
+/* Footer About Heading */
+.footer-about h2 {
+  font-size: 28px;
+  color: #4ade80;
+  margin-bottom: 15px;
+}
+
+/* Footer About Description */
+.footer-about p {
+  color: #dcfce7;
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 350px;
+}
+
+/* Footer Section Headings */
+.footer-links h3, .footer-categories h3 {
+  font-size: 18px;
+  margin-bottom: 18px;
+  color: white;
+}
+
+/* Footer Links */
+.footer-links a {
+  display: block;
+  color: #dcfce7;
+  text-decoration: none;
+  margin-bottom: 12px;
+  transition: color 0.3s ease;
+}
+
+/* Footer Links Hover */
+.footer-links a:hover {
+  color: #4ade80;
+}
+
+/* Footer Categories */
+.footer-categories p {
+  color: #dcfce7;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+/* Footer Bottom */
+.footer-bottom {
+  max-width: 1100px;
+  margin: 35px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid #35734d;
+  text-align: center;
+}
+
+/* Copyright Text */
+.footer-bottom p {
+  color: #dcfce7;
+  font-size: 14px;
+}
+
+/* Mobile Responsive Design */
+@media (max-width: 600px) {
+  .footer {
+    padding: 40px 20px 20px;
+  }
+
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .footer-about p {
+    max-width: 100%;
+  }
+
+  .footer-bottom {
+    margin-top: 25px;
+  }
+}

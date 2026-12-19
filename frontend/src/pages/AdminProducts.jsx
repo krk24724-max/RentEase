@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import "./AdminProducts.css";
 
 // Import API Instance
-import API from "../services/api";
+import API, { getImageUrl } from "../services/api";
 
 // Create Admin Products Component
 function AdminProducts() {
@@ -35,28 +35,42 @@ function AdminProducts() {
   // Fetch Existing Products
   async function fetchProducts() {
     try {
-      // Send API Request
       const response = await API.get("/products");
-
-      // Store Products in State
       setProducts(response.data.products);
     } catch (error) {
-      // Handle API Error
       alert(error.response?.data?.message || error.message);
     }
   }
 
   // Fetch Products When Page Loads
   useEffect(() => {
-    fetchProducts();
+    let isMounted = true;
+
+    async function loadProducts() {
+      try {
+        const response = await API.get("/products");
+
+        if (isMounted) {
+          setProducts(response.data.products);
+        }
+      } catch (error) {
+        if (isMounted) {
+          alert(error.response?.data?.message || error.message);
+        }
+      }
+    }
+
+    loadProducts();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Handle Product Form Changes
   function handleChange(e) {
-    // Get Input Name and Value
     const { name, value } = e.target;
 
-    // Update Form Data
     setFormData((previousData) => ({
       ...previousData,
       [name]: value,
@@ -65,10 +79,8 @@ function AdminProducts() {
 
   // Handle Product Image Selection
   function handleImageChange(e) {
-    // Get Selected Image File
     const selectedFile = e.target.files[0];
 
-    // Store Selected Image
     if (selectedFile) {
       setImage(selectedFile);
     }
@@ -76,44 +88,33 @@ function AdminProducts() {
 
   // Handle Product Form Submission
   async function handleSubmit(e) {
-    // Store Form Element
     const form = e.currentTarget;
-
-    // Prevent Page Reload
     e.preventDefault();
 
     try {
-      // Create FormData Object
       const productData = new FormData();
 
-      // Add Product Details
       productData.append("name", formData.name);
       productData.append("description", formData.description);
       productData.append("category", formData.category);
       productData.append("pricePerDay", formData.pricePerDay);
 
-      // Add Product Image
       if (image) {
         productData.append("image", image);
       }
 
-      // Send Product Data to Backend
       const response = editingProductId
         ? await API.put(`/products/${editingProductId}`, productData)
         : await API.post("/products", productData);
 
-      // Refresh Products List
       await fetchProducts();
 
-      // Store Product Success Message
       setSuccessMessage(response.data.message);
 
-      // Hide Success Message After 3 Seconds
       setTimeout(() => {
         setSuccessMessage("");
       }, 3000);
 
-      // Reset Form Data
       setFormData({
         name: "",
         description: "",
@@ -121,16 +122,10 @@ function AdminProducts() {
         pricePerDay: "",
       });
 
-      // Reset Image
       setImage(null);
-
-      // Reset Editing Product ID
       setEditingProductId(null);
-
-      // Reset Form Inputs
       form.reset();
     } catch (error) {
-      // Show Product Save Error
       alert(error.response?.data?.message || error.message);
     }
   }
@@ -143,34 +138,26 @@ function AdminProducts() {
   // Confirm Product Deletion
   async function confirmDeleteProduct() {
     try {
-      // Send Delete Request to Backend
       const response = await API.delete(`/products/${productToDelete}`);
 
-      // Store Product Success Message
       setSuccessMessage(response.data.message);
 
-      // Hide Success Message After 3 Seconds
       setTimeout(() => {
         setSuccessMessage("");
       }, 3000);
 
-      // Refresh Products List
       await fetchProducts();
 
-      // Close Confirmation Modal
       setProductToDelete(null);
     } catch (error) {
-      // Handle Delete Error
       alert(error.response?.data?.message || error.message);
     }
   }
 
   // Close Edit Product Modal
   function closeEditModal() {
-    // Close Edit Modal
     setEditingProductId(null);
 
-    // Reset Form Data
     setFormData({
       name: "",
       description: "",
@@ -178,13 +165,11 @@ function AdminProducts() {
       pricePerDay: "",
     });
 
-    // Reset Selected Image
     setImage(null);
   }
 
   // Handle Product Editing
   function handleEditProduct(product) {
-    // Store Existing Product Details
     setFormData({
       name: product.name,
       description: product.description,
@@ -192,10 +177,7 @@ function AdminProducts() {
       pricePerDay: product.pricePerDay,
     });
 
-    // Store Editing Product ID
     setEditingProductId(product._id);
-
-    // Reset Selected Image
     setImage(null);
   }
 
@@ -312,7 +294,7 @@ function AdminProducts() {
               {/* Display Product Image */}
               {product.image && (
                 <img
-                  src={`http://localhost:5000/${product.image.replace(/\\/g, "/")}`}
+                  src={getImageUrl(product.image)}
                   alt={product.name}
                   width="150"
                 />

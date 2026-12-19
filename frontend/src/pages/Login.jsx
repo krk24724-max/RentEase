@@ -1,17 +1,17 @@
 // Import Login CSS
 import "./Login.css";
 
-// Import useContext Hook
-import { useContext } from "react";
+// Import useContext and useState Hook
+import { useContext, useState } from "react";
 
 // Import AuthContext
 import { AuthContext } from "../context/AuthContext";
 
-// Import useState Hook
-import { useState } from "react";
-
 // Import API Instance
 import API from "../services/api";
+
+// Import useNavigate
+import { useNavigate } from "react-router-dom";
 
 // Create Login Component
 function Login() {
@@ -21,15 +21,24 @@ function Login() {
     password: "",
   });
 
-  // Store Login Success Message
-  const [successMessage, setSuccessMessage] = useState("");
+  // Store Login Error Message
+  const [errorMessage, setErrorMessage] = useState("");
+
+  // Store Login Loading State
+  const [loading, setLoading] = useState(false);
 
   // Access Authentication Context
   const { setUser } = useContext(AuthContext);
 
+  // Access Navigation Function
+  const navigate = useNavigate();
+
   // Handle Login Form Submit
   async function handleLogin(e) {
     e.preventDefault();
+
+    setLoading(true);
+    setErrorMessage("");
 
     try {
       // Send Login Data to Backend
@@ -41,16 +50,15 @@ function Login() {
       // Update User Information
       setUser(response.data.user);
 
-      // Show Success Message
-      setSuccessMessage("Login Successful! Welcome to RentEase.");
-
-      // Hide Message After 3 Seconds
-      setTimeout(() => {
-        setSuccessMessage("");
-      }, 3000);
+      // Navigate to Home Page
+      navigate("/");
     } catch (error) {
       // Show Error Message
-      alert(error.response?.data?.message || "Login Failed. Please Try Again.");
+      setErrorMessage(
+        error.response?.data?.message || "Login Failed. Please Try Again.",
+      );
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -59,19 +67,11 @@ function Login() {
       <h1>Login to RentEase</h1>
       <p>Welcome back! Please login to continue.</p>
 
-      {/* Login Success Popup */}
-      {successMessage && (
-        <div className="auth-success-overlay">
-          <div className="auth-success-popup">
-            <div className="auth-success-icon">✓</div>
-            <h2>Login Successful!</h2>
-            <p>{successMessage}</p>
-          </div>
-        </div>
-      )}
-
       {/* Login Form */}
       <form onSubmit={handleLogin}>
+        {/* Login Error Message */}
+        {errorMessage && <p className="auth-error">{errorMessage}</p>}
+
         {/* Email Field */}
         <div>
           <label htmlFor="email">Email</label>
@@ -103,7 +103,9 @@ function Login() {
         </div>
 
         {/* Login Button */}
-        <button type="submit">Login</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+        </button>
       </form>
     </div>
   );

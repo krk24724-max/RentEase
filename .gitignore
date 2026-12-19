@@ -1,0 +1,22 @@
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Production Build
+dist/
+
+# Uploaded Images
+backend/uploads/*
+
+# Logs
+*.log
+npm-debug.log*
+
+# Operating System
+.DS_Store
+Thumbs.db

@@ -13,7 +13,9 @@ function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
 
   // Store Authentication Loading Status
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() =>
+    Boolean(localStorage.getItem("token")),
+  );
 
   // Check Login Status When App Loads
   useEffect(() => {
@@ -29,7 +31,7 @@ function AuthProvider({ children }) {
 
           // Store User Information
           setUser(response.data.user);
-        } catch (error) {
+        } catch {
           // Remove Invalid Token
           localStorage.removeItem("token");
 
@@ -44,9 +46,6 @@ function AuthProvider({ children }) {
       }
       // Call Fetch User Function
       fetchUser();
-    } else {
-      // Stop Loading If Token Does Not Exist
-      setLoading(false);
     }
   }, []);
 
@@ -59,4 +58,5 @@ function AuthProvider({ children }) {
 }
 
 // Export AuthContext and AuthProvider
+// eslint-disable-next-line react-refresh/only-export-components
 export { AuthContext, AuthProvider };

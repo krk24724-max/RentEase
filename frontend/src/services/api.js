@@ -6,6 +6,16 @@ const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
 });
 
+// Create Product Image URL
+export const getImageUrl = (imagePath) => {
+  if (!imagePath) return "";
+
+  // Convert Windows Backslashes to Forward Slashes
+  const cleanPath = imagePath.replace(/\\/g, "/");
+
+  return `${import.meta.env.VITE_BACKEND_URL}/${cleanPath}`;
+};
+
 // Add Request Interceptor
 API.interceptors.request.use((config) => {
   // Get JWT Token from Local Storage

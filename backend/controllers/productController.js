@@ -1,6 +1,9 @@
 // Import Product Model
 const Product = require("../models/Product");
 
+// Import Booking Model
+const Booking = require("../models/Booking");
+
 // Import File System Module
 const fs = require("fs");
 
@@ -9,7 +12,6 @@ async function addProduct(req, res) {
   try {
     const { name, description, category, pricePerDay } = req.body;
 
-    // Create Product in MongoDB
     const product = await Product.create({
       name,
       description,
@@ -19,13 +21,11 @@ async function addProduct(req, res) {
       createdBy: req.user._id,
     });
 
-    // Send Successful Response
     res.status(201).json({
       message: "Product Added Successfully",
       product: product,
     });
   } catch (error) {
-    // Handle Error
     res.status(500).json({
       message: error.message,
     });
@@ -35,44 +35,35 @@ async function addProduct(req, res) {
 // Get All Products Controller
 async function getAllProducts(req, res) {
   try {
-    // Get search, category, availability, sorting and page from URL
     const { search, category, isAvailable, sort, page } = req.query;
 
-    // Create empty filter object
     const filter = {};
 
-    // Set current page and product per page
-    const currentPage = Number(page) || 1;
-    const limit = 5;
+    const requestedPage = Number(page);
 
-    // Calculate products to skip
+    const currentPage =
+      Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+
+    const limit = 5;
     const skip = (currentPage - 1) * limit;
 
-    // Check if search exists
     if (search) {
-      // Search product by name
       filter.name = {
-        $regex: search, // Match search text
-        $options: "i", // Ignore uppercase/lowercase
+        $regex: search,
+        $options: "i",
       };
     }
 
-    // Check if category exists
     if (category) {
-      // Filter Products by category
       filter.category = category;
     }
 
-    // Check if availability exists
     if (isAvailable !== undefined) {
-      // Filter products by availability
       filter.isAvailable = isAvailable === "true";
     }
 
-    // Set sorting order
     const sortOrder = sort === "lowToHigh" ? 1 : -1;
 
-    // Fetch and Sort Products
     const products = await Product.find(filter)
       .sort({
         pricePerDay: sortOrder,
@@ -80,13 +71,10 @@ async function getAllProducts(req, res) {
       .skip(skip)
       .limit(limit);
 
-    // Count Total Matching Products
     const totalProducts = await Product.countDocuments(filter);
 
-    // Calculate Total Pages
     const totalPages = Math.ceil(totalProducts / limit);
 
-    // Send Successful Response
     res.status(200).json({
       message: "Products Fetched Successfully",
       currentPage: currentPage,
@@ -95,7 +83,6 @@ async function getAllProducts(req, res) {
       products: products,
     });
   } catch (error) {
-    // Handle Error
     res.status(500).json({
       message: error.message,
     });
@@ -105,10 +92,16 @@ async function getAllProducts(req, res) {
 // Get Single Product Controller
 async function getSingleProduct(req, res) {
   try {
-    // Get Product ID from URL
-    const product = await Product.findById(req.params.id);
+    const productID = req.params.id;
 
-    // Check if Product Exists
+    if (!/^[0-9a-fA-F]{24}$/.test(productID)) {
+      return res.status(400).json({
+        message: "Invalid Product ID",
+      });
+    }
+
+    const product = await Product.findById(productID);
+
     if (!product) {
       return res.status(404).json({
         message: "Product Not Found",
@@ -120,7 +113,6 @@ async function getSingleProduct(req, res) {
       product: product,
     });
   } catch (error) {
-    // Handle Error
     res.status(500).json({
       message: error.message,
     });
@@ -130,46 +122,47 @@ async function getSingleProduct(req, res) {
 // Update Product Controller
 async function updateProduct(req, res) {
   try {
-    // Receive Product ID from URL
     const productID = req.params.id;
 
-    // Find Existing Product
+    if (!/^[0-9a-fA-F]{24}$/.test(productID)) {
+      return res.status(400).json({
+        message: "Invalid Product ID",
+      });
+    }
+
     const existingProduct = await Product.findById(productID);
 
-    // Check if Product Exists
     if (!existingProduct) {
       return res.status(404).json({
         message: "Product Not Found",
       });
     }
 
-    // Receive Updated Data from Request Body
-    const updatedData = req.body;
+    const updatedData = {
+      name: req.body.name,
+      description: req.body.description,
+      category: req.body.category,
+      pricePerDay: req.body.pricePerDay,
+    };
 
-    // Store Old Image Path
     const oldImage = existingProduct.image;
 
-    // Check if New Image is Uploaded
     if (req.file) {
-      // Save New Image Path
       updatedData.image = req.file.path;
     }
 
-    // Update Product in MongoDB
     const updatedProduct = await Product.findByIdAndUpdate(
       productID,
       updatedData,
       { returnDocument: "after", runValidators: true },
     );
 
-    // Check if Product Exists
     if (!updatedProduct) {
       return res.status(404).json({
         message: "Product Not Found",
       });
     }
 
-    // Delete Old Image After Successful Update
     if (req.file && oldImage) {
       fs.unlink(oldImage, (error) => {
         if (error) {
@@ -178,13 +171,11 @@ async function updateProduct(req, res) {
       });
     }
 
-    // Send Successful Response
     res.status(200).json({
       message: "Product Updated Successfully",
       product: updatedProduct,
     });
   } catch (error) {
-    // Handle Error
     res.status(500).json({
       message: error.message,
     });
@@ -194,26 +185,53 @@ async function updateProduct(req, res) {
 // Delete Product Controller
 async function deleteProduct(req, res) {
   try {
-    // Get Product ID from URL
     const { id } = req.params;
 
-    // Delete Product from MongoDB
-    const deletedProduct = await Product.findByIdAndDelete(id);
+    // Check Valid MongoDB ID
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        message: "Invalid Product ID",
+      });
+    }
 
-    // Check if Product Exists
-    if (!deletedProduct) {
+    // Check Whether Product Exists
+    const existingProduct = await Product.findById(id);
+
+    if (!existingProduct) {
       return res.status(404).json({
         message: "Product Not Found",
       });
     }
 
-    // Send Successful Response
+    // Check Whether Product Has Booking History
+    const existingBooking = await Booking.exists({
+      product: id,
+    });
+
+    // Prevent Deletion If Booking Exists
+    if (existingBooking) {
+      return res.status(400).json({
+        message: "Cannot delete this product because booking history exists.",
+      });
+    }
+
+    // Delete Product from MongoDB
+    const deletedProduct = await Product.findByIdAndDelete(id);
+
+    // Delete Product Image from Uploads Folder
+    if (deletedProduct.image) {
+      fs.unlink(deletedProduct.image, (error) => {
+        if (error) {
+          console.log("Product Image Delete Error:", error.message);
+        }
+      });
+    }
+
     res.status(200).json({
       message: "Product Deleted Successfully",
       product: deletedProduct,
     });
   } catch (error) {
-    // Handle Error
     res.status(500).json({
       message: error.message,
     });

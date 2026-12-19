@@ -1,14 +1,14 @@
 // Import Products CSS
 import "./Products.css";
 
-// Import useState Hook
+// Import useState and useEffect Hooks
 import { useState, useEffect } from "react";
 
 // Import useSearchParams from React Router
 import { useSearchParams } from "react-router-dom";
 
 // Import API Instance
-import API from "../services/api";
+import API, { getImageUrl } from "../services/api";
 
 // Create Products Component
 function Products() {
@@ -63,42 +63,53 @@ function Products() {
       ? rentalDays * selectedProduct.pricePerDay
       : 0;
 
-  // Fetch Products from Backend
-  async function fetchProducts() {
-    try {
-      // Start Loading
-      setIsLoading(true);
-
-      // Clear Previous Error
-      setError("");
-
-      // Send Search, Category and Sorting Filters to Backend
-      const response = await API.get("/products", {
-        params: {
-          category: selectedCategory || undefined,
-          search: searchTerm || undefined,
-          sort: sortOrder || undefined,
-          page: currentPage,
-        },
-      });
-
-      // Store Products in State
-      setProducts(response.data.products);
-
-      // Store Total Pages
-      setTotalPages(response.data.totalPages);
-    } catch (error) {
-      // Store API Error Message
-      setError(error.response?.data?.message || "Failed to Fetch Products");
-    } finally {
-      // Stop Loading
-      setIsLoading(false);
-    }
-  }
-
-  // Fetch Products When Page Loads
+  // Fetch Products When Filters Change
   useEffect(() => {
-    fetchProducts();
+    let isMounted = true;
+
+    async function loadProducts() {
+      try {
+        // Start Loading
+        setIsLoading(true);
+
+        // Clear Previous Error
+        setError("");
+
+        // Send Search, Category and Sorting Filters to Backend
+        const response = await API.get("/products", {
+          params: {
+            category: selectedCategory || undefined,
+            search: searchTerm || undefined,
+            sort: sortOrder || undefined,
+            page: currentPage,
+          },
+        });
+
+        // Store Products in State
+        if (isMounted) {
+          setProducts(response.data.products);
+
+          // Store Total Pages
+          setTotalPages(response.data.totalPages);
+        }
+      } catch (error) {
+        // Store API Error Message
+        if (isMounted) {
+          setError(error.response?.data?.message || "Failed to Fetch Products");
+        }
+      } finally {
+        // Stop Loading
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadProducts();
+
+    return () => {
+      isMounted = false;
+    };
   }, [selectedCategory, searchTerm, sortOrder, currentPage]);
 
   // Handle Booking Creation
@@ -189,7 +200,7 @@ function Products() {
               {/* Display Product Image */}
               {product.image && (
                 <img
-                  src={`http://localhost:5000/${product.image.replace(/\\/g, "/")}`}
+                  src={getImageUrl(product.image)}
                   alt={product.name}
                   className="product-image"
                 />

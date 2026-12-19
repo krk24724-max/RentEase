@@ -41,9 +41,12 @@ async function signup(req, res) {
       });
     }
 
-    // Other Errors
+    // Log Actual Error in Server Terminal
+    console.error("Signup Error:", error);
+
+    // Send Safe Error Message
     res.status(500).json({
-      message: error.message,
+      message: "Internal Server Error",
     });
   }
 }
@@ -92,9 +95,12 @@ async function login(req, res) {
       },
     });
   } catch (error) {
-    // Handle Server Error
+    // Log Actual Error in Server Terminal
+    console.error("Login Error:", error);
+
+    // Send Safe Error Message
     res.status(500).json({
-      message: error.message,
+      message: "Internal Server Error",
     });
   }
 }

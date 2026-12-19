@@ -17,7 +17,7 @@
   margin-bottom: 15px;
 }
 
-/* Empty Bookings Message */
+/* Empty Bookings and Loading Message */
 .admin-bookings > p {
   grid-column: 1 / -1;
   text-align: center;
@@ -84,64 +84,38 @@
 }
 
 /* Confirm Booking Button */
-.confirm-booking-btn {
+.admin-bookings
+  .admin-booking-card
+  .booking-actions
+  button.confirm-booking-btn {
   background-color: #16a34a;
 }
 
 /* Confirm Button Hover */
-.confirm-booking-btn:hover {
+.admin-bookings
+  .admin-booking-card
+  .booking-actions
+  button.confirm-booking-btn:hover {
   background-color: #15803d;
 }
 
 /* Reject Booking Button */
-.reject-booking-btn {
-  background-color: #dc2626;
-}
-
-/* Reject Button Hover */
-.reject-booking-btn:hover {
-  background-color: #b91c1c;
-}
-
-/* Mobile Responsive Design */
-@media (max-width: 600px) {
-  .admin-bookings {
-    grid-template-columns: 1fr;
-    padding: 25px 15px;
-    gap: 18px;
-  }
-
-  .admin-bookings > h1 {
-    font-size: 26px;
-  }
-
-  .admin-booking-card {
-    padding: 20px;
-  }
-
-  .booking-actions button {
-    flex: 1 1 100%;
-  }
-}
-
-/* Confirm Button - Green Override */
-.admin-bookings .admin-booking-card .booking-actions button.confirm-booking-btn {
-  background-color: #16a34a;
-}
-
-/* Confirm Button Hover */
-.admin-bookings .admin-booking-card .booking-actions button.confirm-booking-btn:hover {
-  background-color: #15803d;
-}
-
-/* Reject Button - Red Override */
 .admin-bookings .admin-booking-card .booking-actions button.reject-booking-btn {
   background-color: #dc2626;
 }
 
 /* Reject Button Hover */
-.admin-bookings .admin-booking-card .booking-actions button.reject-booking-btn:hover {
+.admin-bookings
+  .admin-booking-card
+  .booking-actions
+  button.reject-booking-btn:hover {
   background-color: #b91c1c;
+}
+
+/* Disabled Booking Buttons */
+.booking-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Admin Booking Status Badge */
@@ -176,4 +150,59 @@
 .admin-booking-card .status-rejected {
   background-color: #f3e8ff;
   color: #6b21a8;
+}
+
+/* Admin Booking Success Notification */
+.admin-booking-success {
+  grid-column: 1 / -1;
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 40px);
+  max-width: 600px;
+  padding: 16px 20px;
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  box-sizing: border-box;
+  z-index: 2000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Admin Booking Error Message */
+.admin-booking-error {
+  grid-column: 1 / -1;
+  padding: 14px 18px;
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Mobile Responsive Design */
+@media (max-width: 600px) {
+  .admin-bookings {
+    grid-template-columns: 1fr;
+    padding: 25px 15px;
+    gap: 18px;
+  }
+
+  .admin-bookings > h1 {
+    font-size: 26px;
+  }
+
+  .admin-booking-card {
+    padding: 20px;
+  }
+
+  .booking-actions button {
+    flex: 1 1 100%;
+  }
 }

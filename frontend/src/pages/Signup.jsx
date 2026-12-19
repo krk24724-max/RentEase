@@ -7,6 +7,9 @@ import { useState } from "react";
 // Import API Instance
 import API from "../services/api";
 
+// Import useNavigate
+import { useNavigate } from "react-router-dom";
+
 // Create Signup Component
 function Signup() {
   // Store Signup Form Data
@@ -16,29 +19,36 @@ function Signup() {
     password: "",
   });
 
-  // Store Signup Success Message
-  const [successMessage, setSuccessMessage] = useState("");
+  // Store Signup Error Message
+  const [errorMessage, setErrorMessage] = useState("");
+
+  // Store Signup Loading State
+  const [loading, setLoading] = useState(false);
+
+  // Access Navigation Function
+  const navigate = useNavigate();
 
   // Handle Signup Form Submit
   async function handleSignup(e) {
     // Prevent Page Reload
     e.preventDefault();
 
+    setLoading(true);
+    setErrorMessage("");
+
     try {
       // Send Signup Data to Backend
       await API.post("/auth/signup", formData);
-      // Show Signup Success Message
-      setSuccessMessage("Your account has been created successfully!");
 
-      // Hide Message After 3 Seconds
-      setTimeout(() => {
-        setSuccessMessage("");
-      }, 3000);
+      // Navigate to Login Page
+      navigate("/login");
     } catch (error) {
       // Show Signup Error Message
-      alert(
+      setErrorMessage(
         error.response?.data?.message || "Signup Failed. Please Try Again.",
       );
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -47,19 +57,11 @@ function Signup() {
       <h1>Create Your Account</h1>
       <p>Join RentEase and start renting products.</p>
 
-      {/* Signup Success Popup */}
-      {successMessage && (
-        <div className="auth-success-overlay">
-          <div className="auth-success-popup">
-            <div className="auth-success-icon">✓</div>
-            <h2>Signup Successful!</h2>
-            <p>{successMessage}</p>
-          </div>
-        </div>
-      )}
-
       {/* Signup Form */}
       <form onSubmit={handleSignup}>
+        {/* Signup Error Message */}
+        {errorMessage && <p className="auth-error">{errorMessage}</p>}
+
         {/* Name Field */}
         <div>
           <label htmlFor="name">Name</label>
@@ -107,7 +109,9 @@ function Signup() {
         </div>
 
         {/* Signup Button */}
-        <button type="submit">Signup</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Signing up..." : "Signup"}
+        </button>
       </form>
     </div>
   );

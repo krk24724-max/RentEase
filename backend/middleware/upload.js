@@ -1,20 +1,18 @@
 // Import Multer Library
 const multer = require("multer");
 
-// Import Path Module
-const path = require("path");
+// Import Cloudinary Storage
+const { CloudinaryStorage } = require("multer-storage-cloudinary");
 
-// Configure Storage
-const storage = multer.diskStorage({
-  // Decide Folder where Image will be Stored
-  destination: function (req, file, cb) {
-    cb(null, "uploads/");
-  },
+// Import Cloudinary Configuration
+const cloudinary = require("../config/cloudinary");
 
-  // Decide Uploaded Image Filename
-  filename: function (req, file, cb) {
-    const uniqueName = Date.now() + "-" + file.originalname;
-    cb(null, uniqueName);
+// Configure Cloudinary Storage
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: "rentease/products",
+    allowed_formats: ["jpeg", "jpg", "png", "webp"],
   },
 });
 
@@ -23,7 +21,7 @@ const fileFilter = (req, file, cb) => {
   const allowedTypes = /jpeg|jpg|png|webp/;
 
   const isValidExtension = allowedTypes.test(
-    path.extname(file.originalname).toLowerCase(),
+    require("path").extname(file.originalname).toLowerCase(),
   );
 
   const isValidMimeType = allowedTypes.test(file.mimetype);

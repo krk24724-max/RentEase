@@ -4,8 +4,27 @@ const Product = require("../models/Product");
 // Import Booking Model
 const Booking = require("../models/Booking");
 
-// Import File System Module
-const fs = require("fs");
+// Import Cloudinary Configuration
+const cloudinary = require("../config/cloudinary");
+
+// Get Cloudinary Public ID from Image URL
+function getCloudinaryPublicId(imageUrl) {
+  if (!imageUrl || !imageUrl.includes("res.cloudinary.com")) {
+    return null;
+  }
+
+  const uploadedPath = imageUrl.split("/upload/")[1];
+
+  if (!uploadedPath) {
+    return null;
+  }
+
+  // Remove Version Number
+  const pathWithoutVersion = uploadedPath.replace(/^v\d+\//, "");
+
+  // Remove File Extension
+  return pathWithoutVersion.replace(/\.[^/.]+$/, "");
+}
 
 // Add Product Controller
 async function addProduct(req, res) {
@@ -163,12 +182,17 @@ async function updateProduct(req, res) {
       });
     }
 
+    // Delete Old Cloudinary Image
     if (req.file && oldImage) {
-      fs.unlink(oldImage, (error) => {
-        if (error) {
-          console.log("Old Image Delete Error:", error.message);
+      const publicId = getCloudinaryPublicId(oldImage);
+
+      if (publicId) {
+        try {
+          await cloudinary.uploader.destroy(publicId);
+        } catch (error) {
+          console.log("Old Cloudinary Image Delete Error:", error.message);
         }
-      });
+      }
     }
 
     res.status(200).json({
@@ -218,13 +242,17 @@ async function deleteProduct(req, res) {
     // Delete Product from MongoDB
     const deletedProduct = await Product.findByIdAndDelete(id);
 
-    // Delete Product Image from Uploads Folder
+    // Delete Product Image from Cloudinary
     if (deletedProduct.image) {
-      fs.unlink(deletedProduct.image, (error) => {
-        if (error) {
-          console.log("Product Image Delete Error:", error.message);
+      const publicId = getCloudinaryPublicId(deletedProduct.image);
+
+      if (publicId) {
+        try {
+          await cloudinary.uploader.destroy(publicId);
+        } catch (error) {
+          console.log("Cloudinary Image Delete Error:", error.message);
         }
-      });
+      }
     }
 
     res.status(200).json({

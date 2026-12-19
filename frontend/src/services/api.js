@@ -10,9 +10,15 @@ const API = axios.create({
 export const getImageUrl = (imagePath) => {
   if (!imagePath) return "";
 
+  // Return Cloudinary URL Directly
+  if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
+    return imagePath;
+  }
+
   // Convert Windows Backslashes to Forward Slashes
   const cleanPath = imagePath.replace(/\\/g, "/");
 
+  // Return Local Backend Image URL
   return `${import.meta.env.VITE_BACKEND_URL}/${cleanPath}`;
 };
 

@@ -10,10 +10,13 @@ async function createBooking(req, res) {
     const { product, startDate, endDate } = req.body;
     const user = req.user._id;
 
-    // Find Product in Database
-    const existingProduct = await Product.findById(product);
+    // Find Active Product in Database
+    const existingProduct = await Product.findOne({
+      _id: product,
+      isDeleted: { $ne: true },
+    });
 
-    // Check Product Exists
+    // Check Product Exists and is Not Archived
     if (!existingProduct) {
       return res.status(404).json({
         message: "Product Not Found",
@@ -63,14 +66,12 @@ async function createBooking(req, res) {
     }
 
     // Calculate Rental Days
-    // 1. Time Difference
     const timeDifference =
       bookingEndDate.getTime() - bookingStartDate.getTime();
 
-    // 2. Convert milliseconds into days
     const rentalDays = timeDifference / (1000 * 60 * 60 * 24) + 1;
 
-    // Total Price Calculation
+    // Calculate Total Price
     const totalPrice = rentalDays * existingProduct.pricePerDay;
 
     // Create Booking in Database
@@ -88,7 +89,6 @@ async function createBooking(req, res) {
       booking,
     });
   } catch (error) {
-    // Handle Error
     res.status(500).json({
       message: error.message,
     });
@@ -172,10 +172,8 @@ async function cancelBooking(req, res) {
 // Admin Only - Confirm Booking Controller
 async function confirmBooking(req, res) {
   try {
-    // 1. Receive ID from URL
     const bookingID = req.params.id;
 
-    // 2. Update Booking in Database
     const confirmedBooking = await Booking.findOneAndUpdate(
       {
         _id: bookingID,
@@ -190,14 +188,12 @@ async function confirmBooking(req, res) {
       },
     );
 
-    // 3. Check If Booking Exists
     if (!confirmedBooking) {
       return res.status(404).json({
         message: "Booking Not Found",
       });
     }
 
-    // 4. Send Successful Response
     res.status(200).json({
       message: "Booking Confirmed Successfully",
       booking: confirmedBooking,
@@ -212,10 +208,8 @@ async function confirmBooking(req, res) {
 // Admin Only - Reject Booking Controller
 async function rejectBooking(req, res) {
   try {
-    // 1. Receive ID from URL
     const bookingID = req.params.id;
 
-    // 2. Update Booking Status
     const rejectedBooking = await Booking.findOneAndUpdate(
       {
         _id: bookingID,
@@ -230,14 +224,12 @@ async function rejectBooking(req, res) {
       },
     );
 
-    // 3. Check If Booking Exists
     if (!rejectedBooking) {
       return res.status(404).json({
         message: "Booking Not Found",
       });
     }
 
-    // 4. Send Successful Response
     res.status(200).json({
       message: "Booking Rejected Successfully",
       booking: rejectedBooking,

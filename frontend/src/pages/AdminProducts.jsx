@@ -1,5 +1,5 @@
-// Import useState and useEffect Hooks
-import { useState, useEffect } from "react";
+// Import useState, useEffect and useCallback Hooks
+import { useState, useEffect, useCallback } from "react";
 
 // Import Admin Products CSS
 import "./AdminProducts.css";
@@ -9,8 +9,11 @@ import API, { getImageUrl } from "../services/api";
 
 // Create Admin Products Component
 function AdminProducts() {
-  // Store Existing Products
+  // Store Active Products
   const [products, setProducts] = useState([]);
+
+  // Store Archived Products
+  const [archivedProducts, setArchivedProducts] = useState([]);
 
   // Store Product Form Data
   const [formData, setFormData] = useState({
@@ -26,46 +29,31 @@ function AdminProducts() {
   // Store Editing Product ID
   const [editingProductId, setEditingProductId] = useState(null);
 
-  // Store Product Selected for Deletion
+  // Store Product Selected for Archiving
   const [productToDelete, setProductToDelete] = useState(null);
 
   // Store Product Success Message
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Fetch Existing Products
-  async function fetchProducts() {
+  // Fetch Active and Archived Products
+  const fetchProducts = useCallback(async () => {
     try {
-      const response = await API.get("/products");
-      setProducts(response.data.products);
+      const [activeResponse, archivedResponse] = await Promise.all([
+        API.get("/products"),
+        API.get("/products/archived"),
+      ]);
+
+      setProducts(activeResponse.data.products);
+      setArchivedProducts(archivedResponse.data.products);
     } catch (error) {
       alert(error.response?.data?.message || error.message);
     }
-  }
+  }, []);
 
   // Fetch Products When Page Loads
   useEffect(() => {
-    let isMounted = true;
-
-    async function loadProducts() {
-      try {
-        const response = await API.get("/products");
-
-        if (isMounted) {
-          setProducts(response.data.products);
-        }
-      } catch (error) {
-        if (isMounted) {
-          alert(error.response?.data?.message || error.message);
-        }
-      }
-    }
-
-    loadProducts();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    fetchProducts();
+  }, [fetchProducts]);
 
   // Handle Product Form Changes
   function handleChange(e) {
@@ -130,12 +118,12 @@ function AdminProducts() {
     }
   }
 
-  // Open Product Deletion Modal
+  // Open Product Archive Confirmation Modal
   function handleDeleteProduct(productId) {
     setProductToDelete(productId);
   }
 
-  // Confirm Product Deletion
+  // Archive Product
   async function confirmDeleteProduct() {
     try {
       const response = await API.delete(`/products/${productToDelete}`);
@@ -149,6 +137,23 @@ function AdminProducts() {
       await fetchProducts();
 
       setProductToDelete(null);
+    } catch (error) {
+      alert(error.response?.data?.message || error.message);
+    }
+  }
+
+  // Restore Archived Product
+  async function handleRestoreProduct(productId) {
+    try {
+      const response = await API.patch(`/products/${productId}/restore`);
+
+      setSuccessMessage(response.data.message);
+
+      setTimeout(() => {
+        setSuccessMessage("");
+      }, 3000);
+
+      await fetchProducts();
     } catch (error) {
       alert(error.response?.data?.message || error.message);
     }
@@ -282,12 +287,12 @@ function AdminProducts() {
         </form>
       </div>
 
-      {/* Display Existing Products */}
+      {/* Display Active Products */}
       <div className="admin-products-list">
         <h2>All Products</h2>
 
         {products.length === 0 ? (
-          <p>No products available.</p>
+          <p>No active products available.</p>
         ) : (
           products.map((product) => (
             <div key={product._id} className="admin-product-card">
@@ -314,29 +319,69 @@ function AdminProducts() {
                 Edit Product
               </button>
 
-              {/* Delete Product Button */}
+              {/* Archive Product Button */}
               <button
                 type="button"
                 className="delete-product-btn"
                 onClick={() => handleDeleteProduct(product._id)}
               >
-                Delete Product
+                Archive Product
               </button>
             </div>
           ))
         )}
       </div>
 
-      {/* Product Deletion Confirmation Modal */}
+      {/* Display Archived Products */}
+      <div className="admin-products-list">
+        <h2>Archived Products</h2>
+
+        {archivedProducts.length === 0 ? (
+          <p>No archived products available.</p>
+        ) : (
+          archivedProducts.map((product) => (
+            <div key={product._id} className="admin-product-card">
+              {/* Display Archived Product Image */}
+              {product.image && (
+                <img
+                  src={getImageUrl(product.image)}
+                  alt={product.name}
+                  width="150"
+                />
+              )}
+
+              <h3>{product.name}</h3>
+              <p>{product.description}</p>
+              <p>Category: {product.category}</p>
+              <p>Price Per Day: ₹{product.pricePerDay}</p>
+              <p>Product Status: Archived</p>
+
+              {/* Restore Product Button */}
+              <button
+                type="button"
+                className="edit-product-btn"
+                onClick={() => handleRestoreProduct(product._id)}
+              >
+                Restore Product
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Product Archive Confirmation Modal */}
       {productToDelete && (
         <div
           className="delete-modal-overlay"
           onClick={() => setProductToDelete(null)}
         >
           <div className="delete-modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Delete Product?</h2>
+            <h2>Archive Product?</h2>
 
-            <p>Are you sure you want to delete this product?</p>
+            <p>
+              Are you sure you want to archive this product? It will be hidden
+              from customers, but its booking history will be preserved.
+            </p>
 
             {/* Modal Action Buttons */}
             <div className="delete-modal-actions">
@@ -353,7 +398,7 @@ function AdminProducts() {
                 className="delete-modal-yes"
                 onClick={confirmDeleteProduct}
               >
-                Yes, Delete Product
+                Yes, Archive Product
               </button>
             </div>
           </div>

@@ -24,15 +24,26 @@ const productSchema = new mongoose.Schema(
       required: true,
       min: 1,
     },
+
     // Product Image Path
     image: {
       type: String,
       required: false,
     },
+
+    // Product Availability
     isAvailable: {
       type: Boolean,
       default: true,
     },
+
+    // Soft Delete Status
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
+
+    // Product Created By
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

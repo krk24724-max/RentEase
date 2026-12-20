@@ -1,9 +1,6 @@
 // Import Product Model
 const Product = require("../models/Product");
 
-// Import Booking Model
-const Booking = require("../models/Booking");
-
 // Import Cloudinary Configuration
 const cloudinary = require("../config/cloudinary");
 
@@ -42,7 +39,7 @@ async function addProduct(req, res) {
 
     res.status(201).json({
       message: "Product Added Successfully",
-      product: product,
+      product,
     });
   } catch (error) {
     res.status(500).json({
@@ -51,12 +48,15 @@ async function addProduct(req, res) {
   }
 }
 
-// Get All Products Controller
+// Get All Active Products Controller
 async function getAllProducts(req, res) {
   try {
     const { search, category, isAvailable, sort, page } = req.query;
 
-    const filter = {};
+    // Exclude Archived Products
+    const filter = {
+      isDeleted: { $ne: true },
+    };
 
     const requestedPage = Number(page);
 
@@ -84,22 +84,19 @@ async function getAllProducts(req, res) {
     const sortOrder = sort === "lowToHigh" ? 1 : -1;
 
     const products = await Product.find(filter)
-      .sort({
-        pricePerDay: sortOrder,
-      })
+      .sort({ pricePerDay: sortOrder })
       .skip(skip)
       .limit(limit);
 
     const totalProducts = await Product.countDocuments(filter);
-
     const totalPages = Math.ceil(totalProducts / limit);
 
     res.status(200).json({
       message: "Products Fetched Successfully",
-      currentPage: currentPage,
-      totalPages: totalPages,
-      totalProducts: totalProducts,
-      products: products,
+      currentPage,
+      totalPages,
+      totalProducts,
+      products,
     });
   } catch (error) {
     res.status(500).json({
@@ -108,7 +105,25 @@ async function getAllProducts(req, res) {
   }
 }
 
-// Get Single Product Controller
+// Get Archived Products Controller (Admin Only)
+async function getArchivedProducts(req, res) {
+  try {
+    const products = await Product.find({
+      isDeleted: true,
+    }).sort({ createdAt: -1 });
+
+    res.status(200).json({
+      message: "Archived Products Fetched Successfully",
+      products,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+}
+
+// Get Single Active Product Controller
 async function getSingleProduct(req, res) {
   try {
     const productID = req.params.id;
@@ -119,7 +134,10 @@ async function getSingleProduct(req, res) {
       });
     }
 
-    const product = await Product.findById(productID);
+    const product = await Product.findOne({
+      _id: productID,
+      isDeleted: { $ne: true },
+    });
 
     if (!product) {
       return res.status(404).json({
@@ -129,7 +147,7 @@ async function getSingleProduct(req, res) {
 
     res.status(200).json({
       message: "Product Found",
-      product: product,
+      product,
     });
   } catch (error) {
     res.status(500).json({
@@ -138,7 +156,7 @@ async function getSingleProduct(req, res) {
   }
 }
 
-// Update Product Controller
+// Update Active Product Controller
 async function updateProduct(req, res) {
   try {
     const productID = req.params.id;
@@ -149,7 +167,10 @@ async function updateProduct(req, res) {
       });
     }
 
-    const existingProduct = await Product.findById(productID);
+    const existingProduct = await Product.findOne({
+      _id: productID,
+      isDeleted: { $ne: true },
+    });
 
     if (!existingProduct) {
       return res.status(404).json({
@@ -176,12 +197,6 @@ async function updateProduct(req, res) {
       { returnDocument: "after", runValidators: true },
     );
 
-    if (!updatedProduct) {
-      return res.status(404).json({
-        message: "Product Not Found",
-      });
-    }
-
     // Delete Old Cloudinary Image
     if (req.file && oldImage) {
       const publicId = getCloudinaryPublicId(oldImage);
@@ -206,20 +221,21 @@ async function updateProduct(req, res) {
   }
 }
 
-// Delete Product Controller
+// Archive Product Controller (Soft Delete)
 async function deleteProduct(req, res) {
   try {
     const { id } = req.params;
 
-    // Check Valid MongoDB ID
     if (!/^[0-9a-fA-F]{24}$/.test(id)) {
       return res.status(400).json({
         message: "Invalid Product ID",
       });
     }
 
-    // Check Whether Product Exists
-    const existingProduct = await Product.findById(id);
+    const existingProduct = await Product.findOne({
+      _id: id,
+      isDeleted: { $ne: true },
+    });
 
     if (!existingProduct) {
       return res.status(404).json({
@@ -227,37 +243,16 @@ async function deleteProduct(req, res) {
       });
     }
 
-    // Check Whether Product Has Booking History
-    const existingBooking = await Booking.exists({
-      product: id,
-    });
-
-    // Prevent Deletion If Booking Exists
-    if (existingBooking) {
-      return res.status(400).json({
-        message: "Cannot delete this product because booking history exists.",
-      });
-    }
-
-    // Delete Product from MongoDB
-    const deletedProduct = await Product.findByIdAndDelete(id);
-
-    // Delete Product Image from Cloudinary
-    if (deletedProduct.image) {
-      const publicId = getCloudinaryPublicId(deletedProduct.image);
-
-      if (publicId) {
-        try {
-          await cloudinary.uploader.destroy(publicId);
-        } catch (error) {
-          console.log("Cloudinary Image Delete Error:", error.message);
-        }
-      }
-    }
+    // Preserve Booking History
+    const archivedProduct = await Product.findByIdAndUpdate(
+      id,
+      { isDeleted: true },
+      { returnDocument: "after" },
+    );
 
     res.status(200).json({
-      message: "Product Deleted Successfully",
-      product: deletedProduct,
+      message: "Product Archived Successfully",
+      product: archivedProduct,
     });
   } catch (error) {
     res.status(500).json({
@@ -266,11 +261,55 @@ async function deleteProduct(req, res) {
   }
 }
 
-// Export Product Controller
+// Restore Archived Product Controller
+async function restoreProduct(req, res) {
+  try {
+    const { id } = req.params;
+
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        message: "Invalid Product ID",
+      });
+    }
+
+    const restoredProduct = await Product.findOneAndUpdate(
+      {
+        _id: id,
+        isDeleted: true,
+      },
+      {
+        isDeleted: false,
+      },
+      {
+        returnDocument: "after",
+        runValidators: true,
+      },
+    );
+
+    if (!restoredProduct) {
+      return res.status(404).json({
+        message: "Archived Product Not Found",
+      });
+    }
+
+    res.status(200).json({
+      message: "Product Restored Successfully",
+      product: restoredProduct,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+}
+
+// Export Product Controllers
 module.exports = {
   addProduct,
   getAllProducts,
+  getArchivedProducts,
   getSingleProduct,
   updateProduct,
   deleteProduct,
+  restoreProduct,
 };

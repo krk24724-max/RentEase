@@ -7,9 +7,11 @@ const express = require("express");
 const {
   addProduct,
   getAllProducts,
+  getArchivedProducts,
   getSingleProduct,
   updateProduct,
   deleteProduct,
+  restoreProduct,
 } = require("../controllers/productController");
 
 // Import Authentication Middleware
@@ -33,10 +35,18 @@ router.post(
   addProduct,
 );
 
-// Get All Products Route
+// Admin Only - Get Archived Products Route
+router.get(
+  "/archived",
+  authMiddleware,
+  authorizeRoles("admin"),
+  getArchivedProducts,
+);
+
+// Get All Active Products Route
 router.get("/", getAllProducts);
 
-// Get Single Product Route
+// Get Single Active Product Route
 router.get("/:id", getSingleProduct);
 
 // Admin Only - Update Product with Image Route
@@ -48,8 +58,16 @@ router.put(
   updateProduct,
 );
 
-// Admin Only - Delete Product Route
+// Admin Only - Archive Product Route
 router.delete("/:id", authMiddleware, authorizeRoles("admin"), deleteProduct);
+
+// Admin Only - Restore Archived Product Route
+router.patch(
+  "/:id/restore",
+  authMiddleware,
+  authorizeRoles("admin"),
+  restoreProduct,
+);
 
 // Export Product Router
 module.exports = router;

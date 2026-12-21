@@ -62,6 +62,8 @@
 /* Mobile Responsive Design */
 @media (max-width: 600px) {
   .admin-dashboard {
+    box-sizing: border-box;
+    width: 100%;
     padding: 30px 15px;
   }
 
@@ -69,8 +71,25 @@
     font-size: 26px;
   }
 
+  .admin-dashboard-links {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 20px;
+  }
+
   .admin-dashboard-card {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
     padding: 22px;
+  }
+
+  .admin-dashboard-card h2 {
+    font-size: 22px;
+  }
+
+  .admin-dashboard-card p {
+    font-size: 15px;
   }
 }
 
